@@ -19,10 +19,8 @@ type Folder struct {
 	metav1.TypeMeta   `json:",inline" yaml:",inline"`
 	metav1.ObjectMeta `json:"metadata" yaml:"metadata"`
 
-	// Spec is the spec of the Folder
+	// Spec is defined by the Folder's specification
 	Spec FolderSpec `json:"spec" yaml:"spec"`
-
-	Status FolderStatus `json:"status" yaml:"status"`
 }
 
 func (o *Folder) GetSpec() any {
@@ -39,15 +37,11 @@ func (o *Folder) SetSpec(spec any) error {
 }
 
 func (o *Folder) GetSubresources() map[string]any {
-	return map[string]any{
-		"status": o.Status,
-	}
+	return map[string]any{}
 }
 
 func (o *Folder) GetSubresource(name string) (any, bool) {
 	switch name {
-	case "status":
-		return o.Status, true
 	default:
 		return nil, false
 	}
@@ -55,13 +49,6 @@ func (o *Folder) GetSubresource(name string) (any, bool) {
 
 func (o *Folder) SetSubresource(name string, value any) error {
 	switch name {
-	case "status":
-		cast, ok := value.(FolderStatus)
-		if !ok {
-			return fmt.Errorf("cannot set status type %#v, not of type FolderStatus", value)
-		}
-		o.Status = cast
-		return nil
 	default:
 		return fmt.Errorf("subresource '%s' does not exist", name)
 	}
@@ -133,9 +120,6 @@ func (o *Folder) SetCommonMetadata(metadata resource.CommonMetadata) {
 		o.DeletionTimestamp = nil
 	}
 	o.Finalizers = metadata.Finalizers
-	if o.Annotations == nil {
-		o.Annotations = make(map[string]string)
-	}
 	if !metadata.UpdateTimestamp.IsZero() {
 		o.SetUpdateTimestamp(metadata.UpdateTimestamp)
 	}
@@ -233,7 +217,6 @@ func (o *Folder) DeepCopyInto(dst *Folder) {
 	dst.TypeMeta.Kind = o.TypeMeta.Kind
 	o.ObjectMeta.DeepCopyInto(&dst.ObjectMeta)
 	o.Spec.DeepCopyInto(&dst.Spec)
-	o.Status.DeepCopyInto(&dst.Status)
 }
 
 // Interface compliance compile-time check
@@ -256,7 +239,7 @@ func (o *FolderList) Copy() resource.ListObject {
 		Items:    make([]Folder, len(o.Items)),
 	}
 	o.ListMeta.DeepCopyInto(&cpy.ListMeta)
-	for i := 0; i < len(o.Items); i++ {
+	for i := 0; i <= len(o.Items); i++ {
 		if item, ok := o.Items[i].Copy().(*Folder); ok {
 			cpy.Items[i] = *item
 		}
@@ -303,17 +286,5 @@ func (s *FolderSpec) DeepCopy() *FolderSpec {
 
 // DeepCopyInto deep copies Spec into another Spec object
 func (s *FolderSpec) DeepCopyInto(dst *FolderSpec) {
-	resource.CopyObjectInto(dst, s)
-}
-
-// DeepCopy creates a full deep copy of FolderStatus
-func (s *FolderStatus) DeepCopy() *FolderStatus {
-	cpy := &FolderStatus{}
-	s.DeepCopyInto(cpy)
-	return cpy
-}
-
-// DeepCopyInto deep copies FolderStatus into another FolderStatus object
-func (s *FolderStatus) DeepCopyInto(dst *FolderStatus) {
 	resource.CopyObjectInto(dst, s)
 }
