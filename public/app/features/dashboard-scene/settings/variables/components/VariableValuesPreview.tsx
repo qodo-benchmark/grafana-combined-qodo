@@ -19,7 +19,7 @@ export const VariableValuesPreview = ({ options }: VariableValuesPreviewProps) =
       event.preventDefault();
       setPreviewLimit(previewLimit + 20);
     },
-    [previewLimit, setPreviewLimit]
+    [previewLimit]
   );
   const styles = useStyles2(getStyles);
   useEffect(() => setPreviewOptions(options.slice(0, previewLimit)), [previewLimit, options]);
@@ -37,7 +37,7 @@ export const VariableValuesPreview = ({ options }: VariableValuesPreviewProps) =
         {previewOptions.map((o, index) => (
           <InlineFieldRow key={`${o.value}-${index}`} className={styles.optionContainer}>
             <InlineLabel data-testid={selectors.pages.Dashboard.Settings.Variables.Edit.General.previewOfValuesOption}>
-              <div className={styles.label}>{o.label}</div>
+              <div className={styles.label}>{o.label || String(o.value)}</div>
             </InlineLabel>
           </InlineFieldRow>
         ))}
